@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HASSAKU STUDIO — Illustrious v3.4</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">HASSAKU STUDIO</span>
+        <span class="brand-tag">ILLUSTRIOUS v3.4</span>
+      </div>
+
+      <nav class="modes" role="tablist" aria-label="Generation mode">
+        <button class="mode-btn active" data-mode="txt2img" role="tab" aria-selected="true">
+          txt2img
+        </button>
+        <button class="mode-btn" data-mode="img2img" role="tab" aria-selected="false">
+          img2img
+        </button>
+        <button class="mode-btn" data-mode="inpainting" role="tab" aria-selected="false">
+          inpainting
+        </button>
+      </nav>
+
+      <div class="status-wrap">
+        <div class="status-pill" id="statusPill" title="Colab GPU worker status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Checking...</span>
+        </div>
+        <button class="icon-btn" id="refreshStatusBtn" title="Refresh GPU status" aria-label="Refresh status">
+          ↻
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel controls-panel" aria-label="Generation controls">
+        <div class="field">
+          <div class="field-header">
+            <label for="promptInput">POSITIVE PROMPT</label>
+            <div class="prompt-actions">
+              <button class="mini-btn" id="translateBtn" type="button" title="Translate Russian prompt to English and check tags">
+                RU → EN
+              </button>
+              <button class="mini-btn" id="qualityTagsBtn" type="button" title="Prepend Illustrious quality tags">
+                + QUALITY
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="promptInput"
+            rows="4"
+            placeholder="Describe image in English or Russian (e.g. девушка в киберпанк городе под дождём, неоновый свет)"
+          ></textarea>
+          <div class="prompt-meta">
+            <label class="checkbox-label">
+              <input type="checkbox" id="autoTranslateCheck" checked />
+              <span>Auto-translate RU → EN on generate</span>
+            </label>
+          </div>
+          <div class="check-banner" id="promptCheck" hidden></div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="negativeInput">NEGATIVE PROMPT</label>
+            <button class="mini-btn" id="resetNegBtn" type="button">RESET</button>
+          </div>
+          <textarea id="negativeInput" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label>RESOLUTION</label>
+            <div class="preset-row">
+              <button class="preset-btn active" data-w="832" data-h="1216" type="button">832×1216</button>
+              <button class="preset-btn" data-w="1024" data-h="1024" type="button">1024×1024</button>
+              <button class="preset-btn" data-w="1216" data-h="832" type="button">1216×832</button>
+              <button class="preset-btn" data-w="768" data-h="1344" type="button">768×1344</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="inline-input">
+              <span>W</span>
+              <input type="number" id="widthInput" value="832" min="512" max="1536" step="8" />
+            </label>
+            <label class="inline-input">
+              <span>H</span>
+              <input type="number" id="heightInput" value="1216" min="512" max="1536" step="8" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-header">
+              <label for="stepsInput">STEPS</label>
+              <span class="mono-val" id="stepsVal">28</span>
+            </div>
+            <input type="range" id="stepsInput" min="10" max="60" value="28" />
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="cfgInput">CFG SCALE</label>
+              <span class="mono-val" id="cfgVal">6.0</span>
+            </div>
+            <input type="range" id="cfgInput" min="1" max="14" step="0.5" value="6" />
+          </div>
+        </div>
+
+        <div class="grid-2" id="img2imgControls" hidden>
+          <div class="field">
+            <div class="field-header">
+              <label for="denoiseInput">DENOISING</label>
+              <span class="mono-val" id="denoiseVal">0.65</span>
+            </div>
+            <input type="range" id="denoiseInput" min="0.1" max="1" step="0.05" value="0.65" />
+          </div>
+
+          <div class="field" id="maskBlurField" hidden>
+            <div class="field-header">
+              <label for="maskBlurInput">MASK BLUR</label>
+              <span class="mono-val" id="maskBlurVal">8</span>
+            </div>
+            <input type="range" id="maskBlurInput" min="0" max="32" step="1" value="8" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-header">
+              <label for="samplerSelect">SAMPLER</label>
+            </div>
+            <select id="samplerSelect">
+              <option value="Euler a" selected>Euler a</option>
+              <option value="Euler">Euler</option>
+              <option value="DPM++ 2M Karras">DPM++ 2M Karras</option>
+              <option value="DDIM">DDIM</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="seedInput">SEED (-1 = random)</label>
+            </div>
+            <input type="number" id="seedInput" value="-1" />
+          </div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn" type="button">
+          GENERATE
+        </button>
+
+        <div class="worker-info" id="workerInfo">
+          Worker: not connected
+        </div>
+      </section>
+
+      <section class="panel viewer-panel" aria-label="Image canvas and output">
+        <div class="upload-bar" id="uploadBar" hidden>
+          <label class="mini-btn file-btn">
+            UPLOAD IMAGE
+            <input type="file" id="sourceFileInput" accept="image/*" hidden />
+          </label>
+
+          <div class="mask-tools" id="maskTools" hidden>
+            <label class="inline-range">
+              <span>BRUSH</span>
+              <input type="range" id="brushSizeInput" min="8" max="120" value="40" />
+              <span class="mono-val" id="brushSizeVal">40</span>
+            </label>
+            <button class="mini-btn active-toggle" id="drawToolBtn" type="button">MASK</button>
+            <button class="mini-btn" id="eraseToolBtn" type="button">ERASE</button>
+            <button class="mini-btn" id="clearMaskBtn" type="button">CLEAR</button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="empty-state" id="emptyState">
+            <p class="empty-title">READY</p>
+            <p class="empty-sub" id="emptySub">
+              Enter a prompt and click GENERATE. Default: Euler a · CFG 6 · 832×1216
+            </p>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap" hidden>
+            <canvas id="imageCanvas"></canvas>
+            <canvas id="maskCanvas"></canvas>
+          </div>
+
+          <img id="resultImage" alt="Generated output" hidden />
+
+          <div class="loading-overlay" id="loadingOverlay" hidden>
+            <span class="spinner"></span>
+            <span id="loadingText">Generating...</span>
+          </div>
+        </div>
+
+        <div class="output-bar">
+          <div class="output-meta" id="outputMeta">—</div>
+          <div class="output-actions">
+            <button class="mini-btn" id="toImg2ImgBtn" type="button" disabled>→ img2img</button>
+            <button class="mini-btn" id="toInpaintBtn" type="button" disabled>→ inpaint</button>
+            <a class="mini-btn" id="downloadBtn" download="hassaku.png" aria-disabled="true">DOWNLOAD</a>
+          </div>
+        </div>
+
+        <div class="history-strip" id="historyStrip" aria-label="Session history"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

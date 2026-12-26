@@ -1,0 +1,17 @@
+{
+  "name": "hassaku-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0",
+    "@netlify/functions": "^5.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}
